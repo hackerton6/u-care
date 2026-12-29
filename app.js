@@ -51,6 +51,7 @@
     return n;
   }
   const ext = (label, url) => url.startsWith('#') ? h('a', { href: url }, label) : h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label);
+  const CAMPUS_MAP = 'https://www.ulsan.ac.kr/kor/CMS/CampusMgr/list.do?mCode=MN057'; // 학교 홈페이지
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const parse = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
   const daysLeft = (v) => Math.round((parse(v) - parse(ymd(new Date()))) / 864e5);
@@ -132,7 +133,7 @@
       h('h1', {}, '무슨 일을 하려고 하세요?'),
       h('p', { className: 'lead' }, '궁금한 업무를 물어보면 학교 AI가 규정과 업무 안내를 읽고 답해요. 근거가 된 원문도 함께 보여 드려요.'),
       searchForm(query),
-      h('div', { className: 'links' }, h('a', { href: '#rules' }, '부서별 규정 검색'), h('a', { href: '#manual' }, '행정실무 참고서 전체 보기'), h('a', { href: '#cal' }, '학사력')),
+      h('div', { className: 'links' }, h('a', { href: '#rules' }, '부서별 규정 검색'), h('a', { href: '#manual' }, '행정실무 참고서 전체 보기'), h('a', { href: '#cal' }, '학사력'), ext('캠퍼스맵', CAMPUS_MAP)),
       query && answer && answer.q === query && answer.node,
       query && results(query),
       h('div', { className: 'cols' },
@@ -200,6 +201,7 @@
   const INDEX = [
     ...window.ULINI_GUIDES.map((g) => ({ t: g.t, c: '업무 도움받기 / ' + g.contact, s: g.steps.join(' '), k: g.k, links: [{ l: '순서 보기', u: '#guide-' + g.id }], seen: true })),
     ...BUDGET.sections.flatMap((sec) => sec.items.map((i) => ({ t: i.t, c: `2027 예산 지침서(안) ${i.p[0]}쪽 / ${sec.t}`, s: i.b.map(plain).join(' '), k: i.k, links: [{ l: '예산 지침에서 보기', u: '#budget-' + i.id }, { l: `원본 ${i.p[0]}쪽`, u: '#budget-p' + i.p[0] }], seen: true }))),
+    { t: '캠퍼스맵', c: '학교 홈페이지', s: '건물 위치를 학교 홈페이지의 캠퍼스맵에서 볼 수 있어요.', k: '캠퍼스 지도 건물 위치 약도 호관', links: [{ l: '캠퍼스맵 열기', u: CAMPUS_MAP }], seen: true },
     { t: '학사력', c: '학사력', s: '개강, 수강신청, 등록, 시험, 방학, 휴일을 월별 달력으로 볼 수 있어요.', k: '학사일정 학사달력 캘린더 공휴일 일정', links: [{ l: '학사력 보기', u: '#cal' }], seen: true },
     ...EVENTS.map((e) => ({ t: e.t, c: '학사력 / ' + CAL.kinds[e.k], s: `${e.s.slice(0, 4)}년 ${span(e)}` + (e.note ? ` / ${e.note}` : ''), k: '', links: [{ l: '학사력에서 보기', u: '#cal-' + e.s.slice(0, 7).replace('-', '') }], seen: true })),
     ...[...RETIRE.tasks, ...RETIRE.refs].map((i) => ({ t: i.t, c: '퇴직예정자 체크리스트' + (i.contact ? ' / ' + i.contact : ''), s: i.b.map(plain).join(' '), k: '퇴직 퇴사 ' + (i.k || ''), links: [{ l: '퇴직예정자 체크리스트에서 보기', u: '#retire-' + i.id }], seen: true })),
